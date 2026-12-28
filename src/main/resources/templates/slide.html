@@ -44,7 +44,7 @@
       />
 
       <p class="hs-actions" th:if="${slide.deckUrl != null}">
-        <a class="hs-button" th:href="${slide.deckUrl}" target="_blank" rel="noopener">開啟簡報</a>
+        <a class="hs-button" th:href="@{/slides/{slug}/open(slug=${slide.slug})}" target="_blank" rel="noopener nofollow">開啟簡報</a>
       </p>
 
       <section th:unless="${#lists.isEmpty(slide.talks)}">

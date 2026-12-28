@@ -86,3 +86,16 @@
   .hs-page .hs-deck-pdf { display: none; }
   .hs-page .hs-narrow-only { display: block; }
 }
+
+/* 文章內嵌卡片：重複類別名稱是為了壓過主題的文章連結樣式 */
+.hs-card.hs-card.hs-card { display: flex; margin: 1.25rem 0; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 8px; overflow: hidden; color: inherit; line-height: 1.6; text-decoration: none; }
+.hs-card.hs-card.hs-card:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+.hs-card-cover { flex: 0 0 12rem; min-height: 6.75rem; background-size: cover; background-position: center; }
+.hs-card-body { display: flex; flex-direction: column; min-width: 0; padding: .8rem 1rem; }
+.hs-card-title { font-weight: 650; }
+.hs-card-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .9rem; }
+.hs-card-summary, .hs-card-meta { color: color-mix(in srgb, currentColor 72%, transparent); }
+.hs-card-meta { margin-top: auto; font-size: .85rem; }
+@media (max-width: 40rem) {
+  .hs-card-cover { flex-basis: 6.5rem; }
+}

@@ -25,10 +25,12 @@ public class SlidesPlugin extends BasePlugin {
                 .unique(true)
                 .nullable(false)
                 .indexFunc(slide -> slide.getSpec().getSlug())));
+        schemeManager.register(SlideStat.class);
     }
 
     @Override
     public void stop() {
         schemeManager.unregister(Scheme.buildFromType(Slide.class));
+        schemeManager.unregister(Scheme.buildFromType(SlideStat.class));
     }
 }

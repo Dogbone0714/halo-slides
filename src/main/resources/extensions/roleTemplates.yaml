@@ -11,7 +11,7 @@ metadata:
       ["plugin:halo-slides:view"]
 rules:
   - apiGroups: [ "slides.hhk.one" ]
-    resources: [ "slides" ]
+    resources: [ "slides", "slidestats" ]
     verbs: [ "get", "list" ]
 ---
 apiVersion: v1alpha1

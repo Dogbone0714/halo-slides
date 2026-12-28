@@ -20,11 +20,12 @@ import {
 } from "@halo-dev/components";
 import { computed, onMounted, ref } from "vue";
 import SlideEditModal from "@/components/SlideEditModal.vue";
-import { deleteSlide, latestTalk, listSlides, type Slide } from "@/api";
+import { deleteSlide, latestTalk, listOpens, listSlides, type Slide } from "@/api";
 
 const MANAGE = ["plugin:halo-slides:manage"];
 
 const slides = ref<Slide[]>([]);
+const opens = ref<Record<string, number>>({});
 const loading = ref(true);
 const failed = ref(false);
 const editing = ref<Slide>();
@@ -39,8 +40,11 @@ const usedSlugs = computed(() =>
 async function load() {
   failed.value = false;
   try {
+    // 次數只是輔助資訊，載入失敗時清單照樣顯示
+    const [items, counts] = await Promise.all([listSlides(), listOpens().catch(() => ({}))]);
+    opens.value = counts;
     const key = (s: Slide) => latestTalk(s) || (s.metadata.creationTimestamp ?? "").slice(0, 10);
-    slides.value = (await listSlides()).sort((a, b) => key(b).localeCompare(key(a)));
+    slides.value = items.sort((a, b) => key(b).localeCompare(key(a)));
   } catch (e) {
     console.error(e);
     failed.value = true;
@@ -56,6 +60,16 @@ function openEditor(slide?: Slide) {
 
 function openPage(path: string) {
   window.open(path, "_blank", "noopener");
+}
+
+async function copyLink(slide: Slide) {
+  const url = `${location.origin}/slides/${slide.spec.slug}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    Toast.success("已複製。在文章裡單獨貼成一段，就會顯示成簡報卡片");
+  } catch {
+    Toast.error(`瀏覽器不允許複製，請手動複製：${url}`);
+  }
 }
 
 function describe(slide: Slide) {
@@ -125,6 +139,7 @@ onMounted(load);
             </VEntityField>
           </template>
           <template #end>
+            <VEntityField :description="`開啟 ${opens[slide.metadata.name] ?? 0} 次`" />
             <VEntityField :description="describe(slide)" />
             <VEntityField>
               <template #description>
@@ -138,6 +153,9 @@ onMounted(load);
           <template #dropdownItems>
             <VDropdownItem v-if="slide.spec.published" @click="openPage(`/slides/${slide.spec.slug}`)">
               查看
+            </VDropdownItem>
+            <VDropdownItem v-if="slide.spec.published" @click="copyLink(slide)">
+              複製文章卡片連結
             </VDropdownItem>
             <VDropdownItem v-permission="MANAGE" @click="openEditor(slide)">編輯</VDropdownItem>
             <VDropdownItem v-permission="MANAGE" type="danger" @click="remove(slide)">刪除</VDropdownItem>

@@ -1,0 +1,19 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: ExtensionDefinition
+metadata:
+  name: halo-slides-post-card-handler
+spec:
+  className: io.github.dogbone0714.slides.PostCardHandler
+  extensionPointName: reactive-post-content-handler
+  displayName: "文章內嵌簡報卡片"
+  description: "把文章中獨立一段的簡報網址換成卡片。"
+---
+apiVersion: plugin.halo.run/v1alpha1
+kind: ExtensionDefinition
+metadata:
+  name: halo-slides-single-page-card-handler
+spec:
+  className: io.github.dogbone0714.slides.SinglePageCardHandler
+  extensionPointName: reactive-singlepage-content-handler
+  displayName: "單頁內嵌簡報卡片"
+  description: "把單頁中獨立一段的簡報網址換成卡片。"

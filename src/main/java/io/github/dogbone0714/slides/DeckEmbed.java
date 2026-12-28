@@ -41,7 +41,7 @@ public record DeckEmbed(Kind kind, String url) {
     }
 
     /** 只接受 http(s) 或站內路徑，擋掉 javascript: 之類的網址；不合格回傳 null。 */
-    static String safeUrl(String url) {
+    public static String safeUrl(String url) {
         if (url == null || url.isBlank()) {
             return null;
         }

@@ -1,6 +1,7 @@
 import { axiosInstance } from "@halo-dev/api-client";
 
-const API = "/apis/slides.hhk.one/v1alpha1/slides";
+const BASE = "/apis/slides.hhk.one/v1alpha1";
+const API = `${BASE}/slides`;
 
 export interface Talk {
   date: string;
@@ -44,6 +45,14 @@ export async function listSlides(): Promise<Slide[]> {
     params: { page: 0, size: 0 },
   });
   return data.items.filter((s) => !s.metadata.deletionTimestamp);
+}
+
+/** 每份簡報的開啟次數，key 是 metadata.name。 */
+export async function listOpens(): Promise<Record<string, number>> {
+  const { data } = await axiosInstance.get<{
+    items: { metadata: { name: string }; opens?: number }[];
+  }>(`${BASE}/slidestats`, { params: { page: 0, size: 0 } });
+  return Object.fromEntries(data.items.map((s) => [s.metadata.name, s.opens ?? 0]));
 }
 
 export async function saveSlide(slide: Slide | undefined, spec: SlideSpec): Promise<void> {

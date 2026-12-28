@@ -7,6 +7,7 @@
     <title th:text="${(activeTopic != null ? activeTopic + ' - ' : '') + pageTitle + ' - ' + site.title}">簡報</title>
     <meta name="description" th:if="${pageDescription != ''}" th:content="${pageDescription}" />
     <meta property="og:title" th:content="${pageTitle}" />
+    <link rel="alternate" type="application/json" th:href="@{/slides.json}" />
     <link rel="stylesheet" th:href="@{/plugins/halo-slides/assets/static/slides.css(v=${assetVersion})}" />
   </th:block>
   <th:block th:fragment="content">
