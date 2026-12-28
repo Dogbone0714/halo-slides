@@ -1,0 +1,31 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: halo-slides-settings
+spec:
+  forms:
+    - group: basic
+      label: 簡報頁
+      formSchema:
+        - $formkit: text
+          name: title
+          label: 頁面標題
+          value: "簡報"
+          validation: required
+        - $formkit: textarea
+          name: description
+          label: 頁面說明
+          help: 顯示在列表頁標題下方，也會用在搜尋結果的描述。
+          value: "我在各場演講與分享中公開的簡報。"
+    - group: talks
+      label: 演講實績頁
+      formSchema:
+        - $formkit: text
+          name: title
+          label: 頁面標題
+          value: "演講實績"
+          validation: required
+        - $formkit: textarea
+          name: description
+          label: 頁面說明
+          value: "過去受邀的演講、工作坊與分享。"

@@ -1,0 +1,21 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: Plugin
+metadata:
+  name: halo-slides
+spec:
+  enabled: true
+  requires: ">=2.28.0"
+  author:
+    name: dogbone0714
+    website: https://github.com/dogbone0714
+  logo: logo.svg
+  settingName: halo-slides-settings
+  configMapName: halo-slides-configmap
+  homepage: https://github.com/dogbone0714/halo-slides#readme
+  repo: https://github.com/dogbone0714/halo-slides
+  issues: https://github.com/dogbone0714/halo-slides/issues
+  displayName: "簡報頁"
+  description: "在部落格公開演講簡報：/slides 列表、線上預覽，以及每份簡報講過的場次紀錄。"
+  license:
+    - name: "GPL-3.0"
+      url: "https://github.com/dogbone0714/halo-slides/blob/main/LICENSE"

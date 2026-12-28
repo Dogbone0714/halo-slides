@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="${(activeTopic != null ? activeTopic + ' - ' : '') + pageTitle + ' - ' + site.title}">簡報</title>
+    <meta name="description" th:if="${pageDescription != ''}" th:content="${pageDescription}" />
+    <meta property="og:title" th:content="${pageTitle}" />
+    <link rel="stylesheet" th:href="@{/plugins/halo-slides/assets/static/slides.css(v=${assetVersion})}" />
+  </th:block>
+  <th:block th:fragment="content">
+    <div class="hs-page">
+      <p class="hs-back"><a th:href="@{/}" th:text="${'← ' + site.title}">← 首頁</a></p>
+      <header class="hs-header">
+        <h1 th:text="${pageTitle}">簡報</h1>
+        <p th:if="${pageDescription != ''}" th:text="${pageDescription}">說明</p>
+        <p><a th:href="@{/talks}">看演講實績</a></p>
+      </header>
+
+      <nav class="hs-topics" aria-label="依主題篩選" th:unless="${#lists.isEmpty(topics)}">
+        <a th:href="@{/slides}" th:attr="aria-current=${activeTopic == null ? 'page' : null}">全部 <span th:text="${total}">0</span></a>
+        <a
+          th:each="topic : ${topics}"
+          th:href="@{/slides(topic=${topic.name})}"
+          th:attr="aria-current=${activeTopic == topic.name ? 'page' : null}"
+          ><th:block th:text="${topic.name}">主題</th:block> <span th:text="${topic.count}">1</span></a
+        >
+      </nav>
+
+      <p class="hs-empty" th:if="${#lists.isEmpty(slides)}">
+        <th:block th:text="${activeTopic != null ? '這個主題還沒有簡報。' : '還沒有公開的簡報。'}"></th:block>
+        <a th:if="${activeTopic != null}" th:href="@{/slides}">看全部簡報</a>
+      </p>
+
+      <ul class="hs-list" th:unless="${#lists.isEmpty(slides)}">
+        <li class="hs-item" th:each="slide : ${slides}">
+          <a
+            class="hs-cover"
+            th:if="${slide.cover != null}"
+            th:href="@{/slides/{slug}(slug=${slide.slug})}"
+            tabindex="-1"
+            aria-hidden="true"
+            ><img th:src="${slide.cover}" alt="" loading="lazy"
+          /></a>
+          <div class="hs-body">
+            <h2><a th:href="@{/slides/{slug}(slug=${slide.slug})}" th:text="${slide.title}">標題</a></h2>
+            <p class="hs-meta" th:if="${slide.latestPresented != null}">
+              <time th:datetime="${slide.latestPresented}" th:text="${slide.latestPresented}">2026-01-01</time>
+              <span th:if="${slide.presentedCount > 1}" th:text="${'講過 ' + slide.presentedCount + ' 場'}">講過 2 場</span>
+              <span th:if="${slide.hasVideo}">有錄影</span>
+            </p>
+            <p class="hs-summary" th:if="${slide.summary != null}" th:text="${slide.summary}">摘要</p>
+            <p class="hs-tags" th:unless="${#lists.isEmpty(slide.topics)}">
+              <a th:each="topic : ${slide.topics}" th:href="@{/slides(topic=${topic})}" th:text="${topic}">主題</a>
+            </p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </th:block>
+</html>

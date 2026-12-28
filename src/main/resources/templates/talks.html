@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="${pageTitle + ' - ' + site.title}">演講實績</title>
+    <meta name="description" th:if="${pageDescription != ''}" th:content="${pageDescription}" />
+    <meta property="og:title" th:content="${pageTitle}" />
+    <link rel="stylesheet" th:href="@{/plugins/halo-slides/assets/static/slides.css(v=${assetVersion})}" />
+  </th:block>
+  <th:block th:fragment="content">
+    <div class="hs-page">
+      <p class="hs-back"><a th:href="@{/}" th:text="${'← ' + site.title}">← 首頁</a></p>
+      <header class="hs-header">
+        <h1 th:text="${pageTitle}">演講實績</h1>
+        <p th:if="${pageDescription != ''}" th:text="${pageDescription}">說明</p>
+        <p><a th:href="@{/slides}">看公開簡報</a></p>
+      </header>
+
+      <p class="hs-empty" th:if="${#lists.isEmpty(talks)}">還沒有演講紀錄。</p>
+
+      <dl class="hs-facts" th:unless="${#lists.isEmpty(talks)}">
+        <div><dt>場次</dt><dd th:text="${#lists.size(talks) + ' 場'}">12 場</dd></div>
+        <div th:unless="${#lists.isEmpty(organizers)}">
+          <dt>合作過的單位</dt><dd th:text="${#strings.listJoin(organizers, '、')}">單位</dd>
+        </div>
+      </dl>
+
+      <ul class="hs-list" th:unless="${#lists.isEmpty(talks)}">
+        <li class="hs-event" th:each="talk : ${talks}">
+          <time th:datetime="${talk.date}" th:text="${talk.date}">2026-01-01</time>
+          <div class="hs-body">
+            <h2>
+              <a th:if="${talk.eventUrl != null}" th:href="${talk.eventUrl}" target="_blank" rel="noopener" th:text="${talk.event}">活動</a>
+              <th:block th:if="${talk.eventUrl == null}" th:text="${talk.event}">活動</th:block>
+            </h2>
+            <dl class="hs-facts">
+              <div th:if="${talk.organizer != null}"><dt>主辦單位</dt><dd th:text="${talk.organizer}">單位</dd></div>
+              <div><dt>主題</dt><dd th:text="${talk.topic}">主題</dd></div>
+            </dl>
+            <p class="hs-links">
+              <a th:href="@{/slides/{slug}(slug=${talk.slideSlug})}">看簡報</a>
+              <a th:if="${talk.videoUrl != null}" th:href="${talk.videoUrl}" target="_blank" rel="noopener">看錄影</a>
+            </p>
+            <ul class="hs-photos" th:unless="${#lists.isEmpty(talk.photos)}">
+              <li th:each="photo : ${talk.photos}">
+                <a th:href="${photo}" target="_blank" rel="noopener"><img th:src="${photo}" th:alt="${talk.event + ' 活動照片 ' + photoStat.count}" loading="lazy" /></a>
+              </li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </th:block>
+</html>

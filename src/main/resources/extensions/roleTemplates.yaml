@@ -1,0 +1,33 @@
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-halo-slides-view
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "簡報頁"
+    rbac.authorization.halo.run/display-name: "簡報查看"
+    rbac.authorization.halo.run/ui-permissions: |
+      ["plugin:halo-slides:view"]
+rules:
+  - apiGroups: [ "slides.hhk.one" ]
+    resources: [ "slides" ]
+    verbs: [ "get", "list" ]
+---
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-halo-slides-manage
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "簡報頁"
+    rbac.authorization.halo.run/display-name: "簡報管理"
+    rbac.authorization.halo.run/ui-permissions: |
+      ["plugin:halo-slides:manage"]
+    rbac.authorization.halo.run/dependencies: |
+      ["role-template-halo-slides-view"]
+rules:
+  - apiGroups: [ "slides.hhk.one" ]
+    resources: [ "slides" ]
+    verbs: [ "*" ]

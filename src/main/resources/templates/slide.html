@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="${slide.title + ' - ' + site.title}">簡報</title>
+    <meta name="description" th:if="${slide.summary != null}" th:content="${slide.summary}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" th:content="${slide.title}" />
+    <meta property="og:description" th:if="${slide.summary != null}" th:content="${slide.summary}" />
+    <meta property="og:image" th:if="${slide.cover != null}" th:content="${slide.cover}" />
+    <link rel="stylesheet" th:href="@{/plugins/halo-slides/assets/static/slides.css(v=${assetVersion})}" />
+  </th:block>
+  <th:block th:fragment="content">
+    <article class="hs-page">
+      <p class="hs-back"><a th:href="@{/slides}" th:text="${'← ' + pageTitle}">← 簡報</a></p>
+      <header class="hs-header">
+        <h1 th:text="${slide.title}">標題</h1>
+        <p th:if="${slide.summary != null}" th:text="${slide.summary}">摘要</p>
+      </header>
+
+      <!-- 手機瀏覽器大多不能在頁面內顯示 PDF，窄螢幕改顯示封面與按鈕 -->
+      <div
+        class="hs-deck"
+        th:if="${slide.embedUrl != null}"
+        th:classappend="${slide.embedKind == 'PDF' ? 'hs-deck-pdf' : ''}"
+      >
+        <iframe
+          th:src="${slide.embedUrl}"
+          th:title="${slide.title}"
+          loading="lazy"
+          allow="fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+      <img
+        class="hs-deck-cover"
+        th:if="${slide.cover != null and slide.embedKind != 'FRAME'}"
+        th:classappend="${slide.embedKind == 'PDF' ? 'hs-narrow-only' : ''}"
+        th:src="${slide.cover}"
+        alt=""
+      />
+
+      <p class="hs-actions" th:if="${slide.deckUrl != null}">
+        <a class="hs-button" th:href="${slide.deckUrl}" target="_blank" rel="noopener">開啟簡報</a>
+      </p>
+
+      <section th:unless="${#lists.isEmpty(slide.talks)}">
+        <h2>場次紀錄</h2>
+        <ul class="hs-talks">
+          <li th:each="talk : ${slide.talks}">
+            <time th:datetime="${talk.date}" th:text="${talk.date}">2026-01-01</time>
+            <div>
+              <a th:if="${talk.eventUrl != null}" th:href="${talk.eventUrl}" target="_blank" rel="noopener" th:text="${talk.event}">活動</a>
+              <span th:if="${talk.eventUrl == null}" th:text="${talk.event}">活動</span>
+              <span class="hs-organizer" th:if="${talk.organizer != null}" th:text="${talk.organizer}">主辦</span>
+              <span class="hs-organizer" th:if="${talk.topic != null}" th:text="${'主題：' + talk.topic}">主題</span>
+            <ul class="hs-photos" th:unless="${#lists.isEmpty(talk.photos)}">
+              <li th:each="photo : ${talk.photos}">
+                <a th:href="${photo}" target="_blank" rel="noopener"><img th:src="${photo}" th:alt="${talk.event + ' 活動照片 ' + photoStat.count}" loading="lazy" /></a>
+              </li>
+            </ul>
+            </div>
+            <a class="hs-video" th:if="${talk.videoUrl != null}" th:href="${talk.videoUrl}" target="_blank" rel="noopener">看錄影</a>
+          </li>
+        </ul>
+      </section>
+
+      <section th:unless="${#lists.isEmpty(relatedPosts)}">
+        <h2>相關文章</h2>
+        <ul class="hs-posts">
+          <li th:each="post : ${relatedPosts}"><a th:href="${post.permalink}" th:text="${post.title}">文章</a></li>
+        </ul>
+      </section>
+
+      <p class="hs-tags" th:unless="${#lists.isEmpty(slide.topics)}">
+        <a th:each="topic : ${slide.topics}" th:href="@{/slides(topic=${topic})}" th:text="${topic}">主題</a>
+      </p>
+      <p class="hs-meta" th:if="${slide.firstPresented != null or slide.language != null}">
+        <span th:if="${slide.firstPresented != null}" th:text="${'首次發表 ' + slide.firstPresented}">首次發表</span>
+        <span th:if="${slide.language != null}" th:text="${'語言 ' + slide.language}">語言</span>
+      </p>
+    </article>
+  </th:block>
+</html>
